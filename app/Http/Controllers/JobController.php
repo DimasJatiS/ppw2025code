@@ -13,7 +13,15 @@ class JobController extends Controller
     {
         $search = $request->input('search');
 
-        $jobs = Job::paginate();
+        if ($search) {
+            $jobs = Job::where('title', 'like', "%{$search}%")
+                        ->orWhere('company', 'like', "%{$search}%")
+                        ->latest()
+                        ->paginate(10);
+            return view('jobs.index', compact('jobs', 'search'));
+        }
+
+        $jobs = Job::latest()->paginate(10);
 
         return view('jobs.index', compact('jobs', 'search'));
     }
@@ -23,14 +31,16 @@ class JobController extends Controller
         return view('jobs.create');
     }
 
-    public function edit()
+    public function edit(string $id)
     {
-        return view('jobs.edit');
+        $jobs = Job::findOrFail($id);
+        return view('jobs.edit', compact('jobs'));
     }
 
-    public function show()
+    public function show($id)
     {
-        return view('jobs.show');
+        $jobs = Job::findOrFail($id);
+        return view('jobs.show', compact('jobs'));
     }
 
     public function adminIndex()
@@ -40,12 +50,18 @@ class JobController extends Controller
 
     public function store(Request $request)
     {
+        //cek role admin
+        if ($request->user()->role !== 'admin') {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $request->validate([
             'title' => 'required',
             'description' => 'required',
             'location' => 'required',
             'company' => 'required',
-            'logo' => 'image|mimes:jpg,png,jpeg|max:2048'
+            'salary' => 'required|numeric', //baru ditambahkan
+            'logo' => 'nullable|image|mimes:jpg,png,jpeg|max:2048'
         ]);
 
         $logoPath = null;

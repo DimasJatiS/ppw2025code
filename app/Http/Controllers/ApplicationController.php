@@ -12,6 +12,7 @@ use App\Mail\JobAppliedMail;
 use App\Notifications\NewApplicationNotification;
 use App\Models\User;
 
+
 class ApplicationController extends Controller
 {
     /**
@@ -21,6 +22,7 @@ class ApplicationController extends Controller
     {
         $applications = Application::with('user', 'job')->get();
         return view('applications.index', compact('applications'));
+
     }
 
     /**
@@ -36,13 +38,13 @@ class ApplicationController extends Controller
      */
     public function store(Request $request, $jobId)
     {
-        $request->validate([
-            'cv' => 'required',
+        $data = $request->validate([
+            'cv' => 'required|mimes:pdf|max:2048', // Menyimpan wajib PDF dan Maksimal 2MB
         ]);
 
         $cvPath = $request->file('cv')->store('cvs', 'public');
 
-        $application = JobVacancy::create([
+        $application = Application::create([
             'user_id' => auth()->id(),
             'job_id' => $jobId,
             'cv' => $cvPath,
@@ -65,7 +67,7 @@ class ApplicationController extends Controller
      */
     public function show(string $id)
     {
-        //
+        
     }
 
     /**

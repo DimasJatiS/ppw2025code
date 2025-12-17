@@ -78,23 +78,23 @@
                                             </div>
                                         </td>
                                     </tr>
-                                @empty
+                                    @empty
                                     <tr>
                                         <td colspan="6" class="px-4 py-6 text-center text-sm text-gray-500">
                                             Belum ada lowongan yang tersedia.
                                         </td>
                                     </tr>
-                                @endforelse
+                                    @endforelse
+                                    @if($jobs->hasPages())
+                                    <div class="mt-6">
+                                        <!-- pindah halaman -->
+                                        {{ $jobs->links() }}
+            
+                                    </div>
+                                    @endif  
                             </tbody>
                         </table>
 
-                        {{--
-                        @if($jobs->hasPages())
-                        <div class="mt-6">
-                            {{ $jobs->links() }}
-                        </div>
-                        @endif
-                        --}}
                     </div>
                 </div>
             </div>

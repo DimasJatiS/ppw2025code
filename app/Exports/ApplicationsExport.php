@@ -6,15 +6,24 @@ use App\Models\Application;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
-class ApplicationsExport implements FromCollection, WithMapping, WithHeadings
+class ApplicationsExport implements FromCollection, WithMapping, WithHeadings, ShouldAutoSize
 {
     /**
     * @return \Illuminate\Support\Collection
     */
+
+    protected $jobId;
+
+    public function __construct($jobId)
+    {
+        $this->jobId = $jobId;
+    }
+
     public function collection()
     {
-        return Application::with(['user', 'job'])->get();
+        return Application::with(['user', 'job'])->where('job_id', $this->jobId)->get();
     }
 
     /**
@@ -24,6 +33,12 @@ class ApplicationsExport implements FromCollection, WithMapping, WithHeadings
     {
         return [
             $application->id,
+            $application->user->name ?? '-',
+            $application->user->email ?? '-',
+            $application->job->title ?? '-',
+            $application->job->company ?? '-',
+            $application->status ?? '-',
+            $application->created_at->format('Y-m-d H:i:s'),
         ];
     }
 
